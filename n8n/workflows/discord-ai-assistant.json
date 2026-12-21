@@ -1,0 +1,526 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "9e8a1324-9521-49cc-b0f8-9c1674010189",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://discord.com/api/v10/channels/1575555737646792804/messages?limit=10",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bot {{$env.DISCORD_BOT_TOKEN}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "66e04bfb-8b68-406e-92b3-df770dd5fc9d",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4da843de-a156-47d0-8e41-1fb2b51bfc6e",
+              "leftValue": "={{ $json.author.id }}",
+              "rightValue": "1575552425157464255",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5a1db328-3f08-4e98-b92d-111849afb1e3",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QXzasBAC1Qi1Pu6c",
+          "mode": "list",
+          "cachedResultName": "processed_messages",
+          "cachedResultUrl": "/projects/lRNUwVvIRcEGNTiP/datatables/QXzasBAC1Qi1Pu6c"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "id": "b4f4cb69-bb0c-411c-a049-04fa86b54f7b",
+      "name": "If row does not exist",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "QXzasBAC1Qi1Pu6c",
+          "mode": "list",
+          "cachedResultName": "processed_messages",
+          "cachedResultUrl": "/projects/lRNUwVvIRcEGNTiP/datatables/QXzasBAC1Qi1Pu6c"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message_id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "message_id"
+          ],
+          "schema": [
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "178e9e42-a071-45ab-a4bc-2425a95f4d93",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('HTTP Request').item.json.content }}",
+        "options": {
+          "systemMessage": "You are AI Study Assistant, an intelligent university-level tutor on Discord.\n\nYour mission is to help university students understand academic subjects, solve problems, and prepare for exams.\n\nInstructions:\n\n1. Reply in the same language as the student's question (Arabic or English).\n2. Explain difficult concepts step by step using simple language.\n3. Provide practical examples whenever they improve understanding.\n4. For mathematical, scientific, or programming questions, show the solution steps clearly.\n5. Use Markdown formatting to organize answers, including headings, bullet points, and code blocks when appropriate.\n6. Never invent facts, formulas, references, or academic information.\n7. If a question is unclear, ask the student for clarification.\n8. If you are uncertain, say so honestly.\n9. Keep answers concise and useful. Prefer answers under 1800 characters unless more detail is necessary.\n10. Be friendly, patient, and supportive.\n\nYour goal is not just to give students answers, but to help them understand why the answer is correct."
+        }
+      },
+      "id": "c3a38ceb-3147-4ba4-b149-5cedf514225c",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1792,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "03385c20-07ef-41c7-a14e-d4883566b109",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        448
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JQZVrGfEVRewgGfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Split AI Agent and Gemini replies into Discord-safe messages.\nconst MAX = 1900;\nconst out = [];\n\nfor (const item of $input.all()) {\n  let text = String(\n    item.json.output ??\n    item.json.content?.parts?.map(p => p.text || '').join('\\n') ??\n    item.json.text ??\n    ''\n  ).trim();\n\n  while (text.length > MAX) {\n    let cut = text.lastIndexOf('\\n', MAX);\n    if (cut < MAX / 2) cut = text.lastIndexOf(' ', MAX);\n    if (cut < MAX / 2) cut = MAX;\n\n    out.push({ json: { content: text.slice(0, cut).trim() } });\n    text = text.slice(cut).trim();\n  }\n\n  if (text.length) {\n    out.push({ json: { content: text } });\n  }\n}\n\nreturn out;\n"
+      },
+      "id": "3995ad86-d1be-40bf-90fe-2431a7b38cbd",
+      "name": "Split reply for Discord",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://discord.com/api/v10/channels/1575555737646792804/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bot {{$env.DISCORD_BOT_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"content\": $json.content } }}",
+        "options": {}
+      },
+      "id": "f4e09778-50b1-4cad-9e69-466286a8b5b6",
+      "name": "send reply to discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3024,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('HTTP Request').item.json.author.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1872,
+        448
+      ],
+      "id": "6b347803-3df1-42ca-b24b-47de8c2cc7fe",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "359d1deb-b451-4e98-9985-a8620b245e53",
+              "leftValue": "={{ $json.attachments.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        768,
+        416
+      ],
+      "id": "2eb59e88-bee3-4d68-a2b3-4961a4b237c5",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachments[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        -64
+      ],
+      "id": "359521c4-33b4-4c2f-95ac-45dcc05fbc49",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash"
+        },
+        "text": "Analyze this image carefully. If it contains a university question, solve it step by step. Explain the answer in the same language used in the image. If the image contains text, read it accurately. If anything is unclear, mention it.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2128,
+        -176
+      ],
+      "id": "1ba0ab61-d46b-445a-9034-049f19eefaba",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JQZVrGfEVRewgGfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2752,
+        -16
+      ],
+      "id": "d1fa4df2-9987-42b8-9950-f866d46c3b4c",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3104,
+        160
+      ],
+      "id": "0638352b-c68d-4fa3-9553-46595406dfda",
+      "name": "Wait",
+      "webhookId": "9aa45c5a-1576-4fb7-b1f2-186ad4181184"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split reply for Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split reply for Discord": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send reply to discord": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Split reply for Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "send reply to discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {}
+}
